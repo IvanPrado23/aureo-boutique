@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { AdvisoryModal } from "./components/AdvisoryModal";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
+import { MobileBottomNav } from "./components/MobileBottomNav";
 import { OrderDrawer } from "./components/OrderDrawer";
 import { SearchOverlay } from "./components/SearchOverlay";
+import { SizeGuideModal } from "./components/SizeGuideModal";
 import { Toast } from "./components/Toast";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { PRODUCTS } from "./data/products";
@@ -18,8 +20,10 @@ import { FaqPage } from "./pages/FaqPage";
 import { FavoritesPage } from "./pages/FavoritesPage";
 import { HomePage } from "./pages/HomePage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
-import type { CustomBraceletOrderData, Page, Product } from "./types";
+import type { CustomBraceletOrderData, Page, Product, SizeGuideTab } from "./types";
 import { STORAGE_KEYS } from "./utils/storage";
+
+const ADVISORY_SESSION_KEY = "aureo-advisory-seen-v1";
 
 const HASH_TO_PAGE: Record<string, Page> = {
   inicio: "home",
@@ -65,6 +69,14 @@ function resolveInitialRoute(): { page: Page; product: Product } {
   return { page: mapped ?? "home", product: PRODUCTS[0] };
 }
 
+function shouldShowAdvisoryInitially(): boolean {
+  try {
+    return window.sessionStorage.getItem(ADVISORY_SESSION_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
 export default function App() {
   const initialRoute = resolveInitialRoute();
   const [page, setPage] = useState<Page>(initialRoute.page);
@@ -72,7 +84,9 @@ export default function App() {
   const [favorites, setFavorites] = usePersistentState<number[]>(STORAGE_KEYS.favorites, []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
-  const [advisoryOpen, setAdvisoryOpen] = useState(true);
+  const [advisoryOpen, setAdvisoryOpen] = useState<boolean>(shouldShowAdvisoryInitially);
+  const [sizeGuideTab, setSizeGuideTab] = useState<SizeGuideTab>("bracelets");
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [initialDesign, setInitialDesign] = useState<number>();
 
@@ -80,6 +94,20 @@ export default function App() {
 
   const notify = useCallback((message: string) => {
     setToast(message);
+  }, []);
+
+  const closeAdvisory = useCallback(() => {
+    setAdvisoryOpen(false);
+    try {
+      window.sessionStorage.setItem(ADVISORY_SESSION_KEY, "1");
+    } catch {
+      /* Ignora si sessionStorage no está disponible. */
+    }
+  }, []);
+
+  const openSizeGuide = useCallback((tab: SizeGuideTab = "bracelets") => {
+    setSizeGuideTab(tab);
+    setSizeGuideOpen(true);
   }, []);
 
   useEffect(() => {
@@ -208,6 +236,7 @@ export default function App() {
           toggleFavorite={toggleFavorite}
           navigate={navigate}
           openProduct={openProduct}
+          openSizeGuide={openSizeGuide}
           onAddToOrder={handleAddProductToOrder}
         />
       )}
@@ -216,6 +245,7 @@ export default function App() {
         <DesignerPage
           initial={initialDesign}
           notify={notify}
+          openSizeGuide={openSizeGuide}
           onAddCustomToOrder={handleAddCustomBracelet}
         />
       )}
@@ -234,16 +264,31 @@ export default function App() {
       )}
 
       {page === "about" && <AboutPage navigate={navigate} />}
-      {page === "faq" && <FaqPage />}
+      {page === "faq" && <FaqPage openSizeGuide={openSizeGuide} />}
       {page === "contact" && <ContactPage navigate={navigate} />}
 
-      {page !== "designer" && <Footer navigate={navigate} />}
+      {page !== "designer" && (
+        <Footer navigate={navigate} openSizeGuide={() => openSizeGuide("bracelets")} />
+      )}
 
-      {!bagOpen && !searchOpen && !advisoryOpen && page !== "designer" && (
+      {!bagOpen && !searchOpen && !advisoryOpen && !sizeGuideOpen && page !== "designer" && (
         <WhatsAppFloat bagCount={orderBag.totalUnits} onOpenBag={() => setBagOpen(true)} />
       )}
 
-      <AdvisoryModal open={advisoryOpen} onClose={() => setAdvisoryOpen(false)} />
+      <MobileBottomNav
+        currentPage={page}
+        bagCount={orderBag.totalUnits}
+        navigate={navigate}
+        openBag={() => setBagOpen(true)}
+      />
+
+      <AdvisoryModal open={advisoryOpen} onClose={closeAdvisory} />
+
+      <SizeGuideModal
+        open={sizeGuideOpen}
+        initialTab={sizeGuideTab}
+        onClose={() => setSizeGuideOpen(false)}
+      />
 
       <OrderDrawer
         open={bagOpen}

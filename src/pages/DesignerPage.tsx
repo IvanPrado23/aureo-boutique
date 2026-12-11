@@ -4,20 +4,26 @@ import { GoldCertificateBanner } from "../components/GoldCertificateBanner";
 import { Icon } from "../components/Icon";
 import {
   BASE_DESIGNS,
+  CENTER_CHARM_TYPES,
   CORD_COLORS,
+  GOLD_TO_SILVER_MAP,
   PIECE_INFO,
   PIECE_LIBRARY,
   PIECE_ORDER,
+  SILVER_TO_GOLD_MAP,
   STARTER_PIECES,
   WRIST_SIZES,
+  detectDesignMetal,
+  getDesignMetalLabel,
 } from "../data/designer";
-import type { CordColor, CustomBraceletOrderData, Piece, PieceType } from "../types";
+import type { CordColor, CustomBraceletOrderData, Piece, PieceType, SizeGuideTab } from "../types";
 import { STORAGE_KEYS } from "../utils/storage";
 import { buildCustomBraceletMessage, buildWhatsAppUrl } from "../utils/whatsapp";
 
 interface DesignerPageProps {
   initial?: number;
   notify: (message: string) => void;
+  openSizeGuide: (tab: SizeGuideTab) => void;
   onAddCustomToOrder: (design: CustomBraceletOrderData) => void;
 }
 
@@ -28,12 +34,17 @@ function createId(): string {
   return `piece-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPageProps) {
+export function DesignerPage({
+  initial,
+  notify,
+  openSizeGuide,
+  onAddCustomToOrder,
+}: DesignerPageProps) {
   const [pieces, setPieces] = useState<Piece[]>(STARTER_PIECES);
   const [cord, setCord] = useState<CordColor>(CORD_COLORS[0]);
   const [wristSize, setWristSize] = useState<string>(WRIST_SIZES[0]);
   const [selected, setSelected] = useState<string>();
-  const [category, setCategory] = useState<string>("Balines de oro");
+  const [category, setCategory] = useState<string>("Oro 18K");
   const [history, setHistory] = useState<Piece[][]>([]);
   const [future, setFuture] = useState<Piece[][]>([]);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -43,7 +54,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
   const code = useMemo(
     () =>
       `AU-${pieces
-        .map((p) => PIECE_ORDER.indexOf(p.type).toString(16))
+        .map((p) => PIECE_ORDER.indexOf(p.type).toString(36))
         .join("")
         .toUpperCase()}-${String(pieces.length).padStart(2, "0")}`,
     [pieces],
@@ -160,7 +171,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
   };
 
   const makeSymmetric = () => {
-    const mid = pieces.find((p) => ["cross", "heart", "virgin", "medal"].includes(p.type));
+    const mid = pieces.find((p) => CENTER_CHARM_TYPES.includes(p.type));
     const side = pieces
       .filter((p) => p.id !== mid?.id)
       .slice(0, Math.floor(pieces.length / 2));
@@ -173,6 +184,21 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
         .map((p) => ({ ...p, id: createId() })),
     ];
     commit(mirrored);
+  };
+
+  const convertMetal = (target: "gold" | "silver") => {
+    const map = target === "silver" ? GOLD_TO_SILVER_MAP : SILVER_TO_GOLD_MAP;
+    const converted = pieces.map((p) => ({
+      ...p,
+      type: map[p.type] ?? p.type,
+    }));
+    commit(converted);
+    setCategory(target === "silver" ? "Plata 925" : "Oro 18K");
+    notify(
+      target === "silver"
+        ? "Diseño convertido a Plata Ley 925"
+        : "Diseño convertido a Oro 18K",
+    );
   };
 
   const saveDesign = () => {
@@ -207,10 +233,13 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
   })).filter((x) => x.count > 0);
 
   const sequence = pieces.map((p) => PIECE_INFO[p.type].short).join(" – ");
+  const metalMode = detectDesignMetal(pieces);
+  const metalSummary = getDesignMetalLabel(pieces);
 
   const designOrderData: CustomBraceletOrderData = {
     code,
     name: name.trim() || "Mi diseño AUREO",
+    metalSummary,
     cordName: cord.name,
     cordHex: cord.hex,
     wristSize,
@@ -227,11 +256,11 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
     <main className="designer-page">
       <div className="designer-top">
         <div>
-          <span className="eyebrow">EL ESTUDIO AUREO · ORO 18K</span>
+          <span className="eyebrow">EL ESTUDIO AUREO · ORO 18K Y PLATA 925</span>
           <h1>Diseña tu manilla</h1>
         </div>
         <div className="designer-steps">
-          <span className="active">1 Base y talla</span>
+          <span className="active">1 Metal y cordón</span>
           <i />
           <span className="active">2 Composición</span>
           <i />
@@ -250,7 +279,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
       <div className="designer-workspace">
         <aside className="library">
           <h2>Biblioteca</h2>
-          <p>Añade balines de oro 18K, acrílicos o dijes a tu manilla.</p>
+          <p>Combina balines y dijes 100% certificados en Oro 18K o Plata 925.</p>
 
           <div className="library-tabs">
             {Object.keys(PIECE_LIBRARY).map((cat) => (
@@ -300,22 +329,50 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
           </div>
 
           <div className="size-picker">
-            <label>
+            <div className="option-head">
               <span>Talla de muñeca</span>
-              <select value={wristSize} onChange={(e) => setWristSize(e.target.value)}>
-                {WRIST_SIZES.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <button
+                type="button"
+                className="size-guide-trigger"
+                onClick={() => openSizeGuide("bracelets")}
+              >
+                <Icon name="ruler" size={13} /> Guía
+              </button>
+            </div>
+            <select
+              aria-label="Talla de muñeca"
+              value={wristSize}
+              onChange={(e) => setWristSize(e.target.value)}
+            >
+              {WRIST_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
           </div>
         </aside>
 
         <section className="canvas">
           <div className="canvas-toolbar">
-            <span>VISTA FRONTAL · {cord.name.toUpperCase()}</span>
+            <div className="metal-quick-switch" role="group" aria-label="Cambiar metal del diseño">
+              <button
+                type="button"
+                className={metalMode === "gold" ? "active" : ""}
+                onClick={() => convertMetal("gold")}
+                title="Cambiar componentes a Oro 18K"
+              >
+                Oro 18K
+              </button>
+              <button
+                type="button"
+                className={metalMode === "silver" ? "active" : ""}
+                onClick={() => convertMetal("silver")}
+                title="Cambiar componentes a Plata Ley 925"
+              >
+                Plata 925
+              </button>
+            </div>
             <div>
               <button type="button" onClick={undo} disabled={!history.length} title="Deshacer">
                 <Icon name="undo" size={18} />
@@ -352,9 +409,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
 
           <div className="piece-editor">
             <span>
-              {selectedPiece
-                ? PIECE_INFO[selectedPiece.type].name
-                : "Ninguna pieza seleccionada"}
+              {selectedPiece ? PIECE_INFO[selectedPiece.type].name : "Ninguna pieza seleccionada"}
             </span>
             <div>
               <button type="button" disabled={!selected} onClick={() => moveSelected(-1)}>
@@ -379,6 +434,10 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
           <p className="design-code">{code}</p>
 
           <div className="summary-list">
+            <div>
+              <span>Metal</span>
+              <b>{metalMode === "both" ? "Oro 18K + Plata 925" : metalMode === "silver" ? "Plata 925" : "Oro 18K"}</b>
+            </div>
             <div>
               <span>Cordón</span>
               <b>{cord.name}</b>
@@ -405,8 +464,8 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
           </div>
 
           <div className="quote-note">
-            Oro 18K 100% certificado: tu manilla personalizada incluye tarjeta física de
-            autenticidad al momento de la compra. Cotizamos y confirmamos tu diseño por WhatsApp.
+            Material 100% certificado ({metalSummary}): tu manilla personalizada incluye tarjeta
+            física de autenticidad al momento de la compra.
           </div>
 
           <button
@@ -420,6 +479,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
         </aside>
       </div>
 
+      {/* Mobile touch dock: quick categories, pieces, cord & wrist size */}
       <div className="mobile-component-dock">
         <div className="mobile-cat-row">
           {Object.keys(PIECE_LIBRARY).map((cat) => (
@@ -429,7 +489,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
               onClick={() => setCategory(cat)}
               key={cat}
             >
-              {cat.replace("Balines de ", "")}
+              {cat}
             </button>
           ))}
         </div>
@@ -441,14 +501,23 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="btn gold-btn full"
-          disabled={pieces.length === 0}
-          onClick={() => setSummaryOpen(true)}
-        >
-          Revisar diseño · {pieces.length} piezas
-        </button>
+        <div className="mobile-dock-footer">
+          <button
+            type="button"
+            className="btn outline-dark"
+            onClick={() => openSizeGuide("bracelets")}
+          >
+            <Icon name="ruler" size={15} /> Talla
+          </button>
+          <button
+            type="button"
+            className="btn gold-btn"
+            disabled={pieces.length === 0}
+            onClick={() => setSummaryOpen(true)}
+          >
+            Revisar diseño ({pieces.length})
+          </button>
+        </div>
       </div>
 
       <div className="designer-cert-wrap">
@@ -484,8 +553,10 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
                 <input value={name} onChange={(e) => setName(e.target.value)} />
               </label>
               <div>
-                <span>Código del diseño</span>
-                <b>{code}</b>
+                <span>Código y metal</span>
+                <b>
+                  {code} · {metalSummary}
+                </b>
               </div>
               <div>
                 <span>Color del cordón</span>
@@ -518,7 +589,7 @@ export function DesignerPage({ initial, notify, onAddCustomToOrder }: DesignerPa
             </div>
 
             <div className="quote-note">
-              Material 100% certificado en oro 18K · Incluye tarjeta física de autenticidad al
+              Material 100% certificado ({metalSummary}) · Incluye tarjeta física de autenticidad al
               realizar tu compra. Confirmamos el valor final contigo por WhatsApp.
             </div>
 

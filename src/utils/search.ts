@@ -14,7 +14,16 @@ export function formatPriceCOP(amount: number): string {
 export function matchesProduct(
   product: Pick<
     Product,
-    "brand" | "name" | "material" | "category" | "subcategory" | "color" | "ref" | "description" | "variants"
+    | "brand"
+    | "metal"
+    | "name"
+    | "material"
+    | "category"
+    | "subcategory"
+    | "color"
+    | "ref"
+    | "description"
+    | "variants"
   >,
   query: string,
 ): boolean {
@@ -22,7 +31,7 @@ export function matchesProduct(
   if (!clean) return true;
   const variantText = product.variants?.map((v) => v.label).join(" ") ?? "";
   const haystack = normalizeText(
-    `${product.brand ?? ""} ${product.name} ${product.material} ${product.category} ${product.subcategory} ${product.color} ${product.ref} ${product.description} ${variantText}`,
+    `${product.brand ?? ""} ${product.metal ?? ""} ${product.name} ${product.material} ${product.category} ${product.subcategory} ${product.color} ${product.ref} ${product.description} ${variantText}`,
   );
   return haystack.includes(clean);
 }

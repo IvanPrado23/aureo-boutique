@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Icon } from "../components/Icon";
 import { SocialSection } from "../components/SocialSection";
+import { TrustPaymentsSection } from "../components/TrustPaymentsSection";
 import { STORE_CONFIG } from "../config/store";
 import type { Page } from "../types";
 import {
@@ -16,8 +17,8 @@ interface ContactPageProps {
 
 const TOPICS = [
   "Realizar un pedido",
-  "Cotizar manilla personalizada 18K",
-  "Consultar disponibilidad de relojes o accesorios",
+  "Cotizar manilla personalizada (Oro 18K o Plata 925)",
+  "Consultar disponibilidad de relojes CURREN o accesorios",
   "Envíos y tiempos de entrega",
   "Otra consulta",
 ];
@@ -114,6 +115,8 @@ export function ContactPage({ navigate }: ContactPageProps) {
           </button>
         </aside>
       </section>
+
+      <TrustPaymentsSection compact />
 
       <SocialSection
         eyebrow="REDES OFICIALES"

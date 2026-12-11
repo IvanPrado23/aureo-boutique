@@ -187,8 +187,8 @@ export function OrderDrawer({
                       </span>
                       <h4>{item.design.name}</h4>
                       <small>
-                        Cordón {item.design.cordName} · {item.design.wristSize} ·{" "}
-                        {item.design.pieces.length} piezas
+                        {item.design.metalSummary} · Cordón {item.design.cordName} ·{" "}
+                        {item.design.wristSize} · {item.design.pieces.length} piezas
                       </small>
                       <b>Precio bajo cotización</b>
                       <div className="order-item-controls">
@@ -285,7 +285,14 @@ export function OrderDrawer({
               </label>
             </div>
 
-            <div className="quote-note">{STORE_CONFIG.paymentNotice}</div>
+            <div className="quote-note">
+              {STORE_CONFIG.paymentNotice}
+              <div className="drawer-payment-chips">
+                {STORE_CONFIG.paymentMethods.map((m) => (
+                  <span key={m.name}>{m.name}</span>
+                ))}
+              </div>
+            </div>
 
             <div className="order-drawer-actions">
               <a

@@ -929,3 +929,108 @@
   font-size: 11px;
   color: var(--muted);
 }
+
+/* Order drawer payment chips */
+.drawer-payment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.drawer-payment-chips span {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* Size Guide Modal */
+.size-guide-modal h2 {
+  margin-bottom: 8px;
+}
+
+.size-guide-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.size-guide-tabs button {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.size-guide-tabs button.active {
+  background: #202322;
+  border-color: #202322;
+  color: var(--gold-soft);
+}
+
+.size-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.size-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 11px 13px;
+}
+
+.size-steps b:first-child {
+  color: var(--gold-strong);
+  font-size: 11px;
+}
+
+.size-lead {
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.size-table {
+  display: grid;
+  gap: 8px;
+}
+
+.size-table > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.size-table span {
+  font-weight: 700;
+  color: var(--gold-strong);
+  white-space: nowrap;
+}
+
+.size-table b {
+  font-weight: 500;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* Mobile Bottom App-Style Navigation Bar */
+.mobile-bottom-nav {
+  display: none;
+}

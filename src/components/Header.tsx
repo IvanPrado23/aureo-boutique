@@ -64,7 +64,7 @@ export function Header({
             className={currentPage === "bracelets" ? "nav-active" : ""}
             onClick={() => go("bracelets")}
           >
-            Manillas 18K
+            Manillas
           </button>
           <button
             type="button"

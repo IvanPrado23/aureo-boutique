@@ -16,19 +16,29 @@ export type CatalogMode = "all" | "watches" | "bracelets" | "accessories";
 
 export type ProductCategory = "Reloj" | "Manilla" | "Accesorio";
 
+export type PreciousMetal = "Oro 18K" | "Plata 925" | "Oro 18K y Plata 925";
+
 export type PieceType =
   | "gold-sm"
   | "gold-md"
   | "gold-lg"
+  | "silver-sm"
+  | "silver-md"
+  | "silver-lg"
   | "acrylic-black"
   | "acrylic-red"
   | "acrylic-white"
   | "acrylic-green"
   | "separator"
+  | "silver-separator"
   | "cross"
   | "heart"
   | "virgin"
-  | "medal";
+  | "medal"
+  | "silver-cross"
+  | "silver-heart"
+  | "silver-virgin"
+  | "silver-medal";
 
 export interface Piece {
   id: string;
@@ -39,6 +49,7 @@ export interface PieceMeta {
   name: string;
   short: string;
   subtitle: string;
+  metal?: "gold" | "silver";
 }
 
 export interface CordColor {
@@ -49,6 +60,7 @@ export interface CordColor {
 export interface BaseDesign {
   name: string;
   description: string;
+  metalLabel: string;
   color: string;
   types: PieceType[];
 }
@@ -66,6 +78,7 @@ export interface ProductSpec {
 export interface Product {
   id: number;
   brand?: string;
+  metal?: PreciousMetal;
   name: string;
   category: ProductCategory;
   subcategory: string;
@@ -89,6 +102,7 @@ export interface Product {
 export interface CustomBraceletOrderData {
   code: string;
   name: string;
+  metalSummary: string;
   cordName: string;
   cordHex: string;
   wristSize: string;
@@ -149,3 +163,5 @@ export interface FaqItem {
   answer: string;
   category: string;
 }
+
+export type SizeGuideTab = "bracelets" | "chains" | "watches";

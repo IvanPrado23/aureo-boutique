@@ -57,7 +57,7 @@ export function AdvisoryModal({ open, onClose }: AdvisoryModalProps) {
           </h2>
           <p>
             Te acompañamos en vivo por WhatsApp para elegir tu reloj CURREN, diseñar tu manilla en
-            oro 18K o confirmar disponibilidad y envíos en Colombia.
+            oro 18K o plata 925 certificados, y confirmar disponibilidad y envíos en Colombia.
           </p>
 
           <div className="advisory-actions">

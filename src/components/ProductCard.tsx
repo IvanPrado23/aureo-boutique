@@ -17,9 +17,8 @@ export function ProductCard({
   onAddToOrder,
 }: ProductCardProps) {
   const variantCount = product.variants?.length ?? 0;
-  const isCertifiedGold =
-    product.category === "Manilla" ||
-    (product.category === "Accesorio" && product.material.includes("18K"));
+  const isCertifiedPrecious = Boolean(product.metal);
+  const isSilverOnly = product.metal === "Plata 925";
 
   return (
     <article className="product-card">
@@ -37,11 +36,9 @@ export function ProductCard({
       >
         <img src={product.image} alt={product.name} loading="lazy" />
         {product.tag && <span className="tag">{product.tag}</span>}
-        {variantCount > 1 && (
-          <span className="variant-badge">{variantCount} variantes</span>
-        )}
-        {isCertifiedGold && (
-          <span className="cert-badge">
+        {variantCount > 1 && <span className="variant-badge">{variantCount} variantes</span>}
+        {isCertifiedPrecious && (
+          <span className={`cert-badge ${isSilverOnly ? "cert-badge--silver" : ""}`}>
             <Icon name="shield" size={12} /> 100% Certificado
           </span>
         )}

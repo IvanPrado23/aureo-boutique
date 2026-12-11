@@ -6,17 +6,18 @@ import { Logo } from "./Logo";
 
 interface FooterProps {
   navigate: (p: Page) => void;
+  openSizeGuide: () => void;
 }
 
-export function Footer({ navigate }: FooterProps) {
+export function Footer({ navigate, openSizeGuide }: FooterProps) {
   return (
     <footer className="site-footer">
       <div className="footer-main">
         <div>
           <Logo dark onClick={() => navigate("home")} />
           <p>
-            Manillas artesanales con componentes en oro de 18 quilates, relojería seleccionada y
-            accesorios. Pedidos personalizados directamente por WhatsApp.
+            Manillas artesanales en oro 18K y plata ley 925 100% certificados con tarjeta de
+            autenticidad, relojería CURREN original y accesorios. Pedidos directos por WhatsApp.
           </p>
           <button type="button" className="text-link" onClick={() => navigate("contact")}>
             Hablar con un asesor <Icon name="arrow" size={16} />
@@ -29,7 +30,7 @@ export function Footer({ navigate }: FooterProps) {
             Relojes
           </button>
           <button type="button" onClick={() => navigate("bracelets")}>
-            Manillas 18K
+            Manillas Oro y Plata
           </button>
           <button type="button" onClick={() => navigate("accessories")}>
             Accesorios
@@ -52,6 +53,9 @@ export function Footer({ navigate }: FooterProps) {
           </button>
           <button type="button" onClick={() => navigate("contact")}>
             Contacto y WhatsApp
+          </button>
+          <button type="button" onClick={openSizeGuide}>
+            Guía de tallas y medidas
           </button>
           <button type="button" onClick={() => navigate("favorites")}>
             Mis favoritos

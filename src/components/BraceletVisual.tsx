@@ -13,12 +13,16 @@ interface BraceletVisualProps {
 export function getPieceGlyph(type: Piece["type"]): string {
   switch (type) {
     case "cross":
+    case "silver-cross":
       return "†";
     case "heart":
+    case "silver-heart":
       return "♥";
     case "virgin":
+    case "silver-virgin":
       return "V";
     case "medal":
+    case "silver-medal":
       return "✦";
     default:
       return "";

@@ -23,7 +23,13 @@ export type IconName =
   | "external"
   | "copy"
   | "zoom"
-  | "shield";
+  | "shield"
+  | "home"
+  | "grid"
+  | "sparkles"
+  | "ruler"
+  | "truck"
+  | "star";
 
 const STROKE_ICONS: Partial<Record<IconName, ReactNode>> = {
   search: (
@@ -100,6 +106,43 @@ const STROKE_ICONS: Partial<Record<IconName, ReactNode>> = {
       <path d="M12 2.5 4.5 5.8v5.7c0 5 3.2 9.4 7.5 10.8 4.3-1.4 7.5-5.8 7.5-10.8V5.8L12 2.5Z" />
       <path d="m8.8 12.2 2.2 2.2 4.4-4.6" />
     </>
+  ),
+  home: (
+    <>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5.5 9.5V20h13V9.5" />
+    </>
+  ),
+  grid: (
+    <>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1" />
+    </>
+  ),
+  sparkles: (
+    <>
+      <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
+      <path d="M19 3v3M20.5 4.5h-3M5 17v3M6.5 18.5h-3" />
+    </>
+  ),
+  ruler: (
+    <>
+      <path d="M3 8.5h18v7H3z" />
+      <path d="M7 8.5v3M10.5 8.5v2M14 8.5v3M17.5 8.5v2" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M3 6h11v10H3z" />
+      <path d="M14 9h4l3 3v4h-7V9z" />
+      <circle cx="7.5" cy="17.5" r="2" />
+      <circle cx="17.5" cy="17.5" r="2" />
+    </>
+  ),
+  star: (
+    <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3Z" />
   ),
 };
 

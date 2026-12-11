@@ -16,14 +16,86 @@ interface CatalogPageProps {
 
 const CATEGORY_OPTIONS = ["Relojes", "Manillas", "Accesorios"] as const;
 const MATERIAL_OPTIONS = [
+  "Oro 18K",
+  "Plata 925",
   "Acero",
   "Cuero",
   "Silicona",
-  "Oro 18K",
   "Acrílico",
-  "Oro laminado",
 ] as const;
 const PRICE_OPTIONS = ["Con precio visible", "Bajo cotización"] as const;
+
+interface QuickPill {
+  id: string;
+  label: string;
+  predicate: (p: Product) => boolean;
+}
+
+const QUICK_PILLS_BY_MODE: Record<CatalogMode, QuickPill[]> = {
+  all: [
+    { id: "all", label: "Todos", predicate: () => true },
+    { id: "watches", label: "Relojes CURREN", predicate: (p) => p.category === "Reloj" },
+    {
+      id: "gold-b",
+      label: "Manillas Oro 18K",
+      predicate: (p) =>
+        p.category === "Manilla" &&
+        (p.metal === "Oro 18K" || p.metal === "Oro 18K y Plata 925"),
+    },
+    {
+      id: "silver-b",
+      label: "Manillas Plata 925",
+      predicate: (p) =>
+        p.category === "Manilla" &&
+        (p.metal === "Plata 925" || p.metal === "Oro 18K y Plata 925"),
+    },
+    { id: "acc", label: "Accesorios", predicate: (p) => p.category === "Accesorio" },
+    {
+      id: "combos",
+      label: "Combos regalo",
+      predicate: (p) => p.subcategory === "Combos de regalo",
+    },
+  ],
+  bracelets: [
+    { id: "all", label: "Todas", predicate: () => true },
+    { id: "gold", label: "Oro 18K", predicate: (p) => p.metal === "Oro 18K" },
+    { id: "silver", label: "Plata 925", predicate: (p) => p.metal === "Plata 925" },
+    { id: "mix", label: "Oro 18K + Plata 925", predicate: (p) => p.metal === "Oro 18K y Plata 925" },
+  ],
+  watches: [
+    { id: "all", label: "Todos CURREN", predicate: () => true },
+    {
+      id: "steel",
+      label: "Pulso acero",
+      predicate: (p) => p.material.toLowerCase().includes("acero"),
+    },
+    {
+      id: "leather",
+      label: "Correa cuero",
+      predicate: (p) => p.material.toLowerCase().includes("cuero"),
+    },
+    {
+      id: "silicone",
+      label: "Deportivo silicona",
+      predicate: (p) => p.material.toLowerCase().includes("silicona"),
+    },
+  ],
+  accessories: [
+    { id: "all", label: "Todos", predicate: () => true },
+    { id: "gold", label: "Oro 18K", predicate: (p) => p.metal === "Oro 18K" },
+    { id: "silver", label: "Plata 925", predicate: (p) => p.metal === "Plata 925" },
+    {
+      id: "combos",
+      label: "Combos regalo",
+      predicate: (p) => p.subcategory === "Combos de regalo",
+    },
+    {
+      id: "care",
+      label: "Estuches y cuidado",
+      predicate: (p) => p.subcategory === "Accesorios de cuidado",
+    },
+  ],
+};
 
 export function CatalogPage({
   mode,
@@ -36,12 +108,17 @@ export function CatalogPage({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("Relevancia");
   const [active, setActive] = useState<string[]>([]);
+  const [quickPill, setQuickPill] = useState<string>("all");
 
   useEffect(() => {
     setActive([]);
     setQuery("");
     setSort("Relevancia");
+    setQuickPill("all");
   }, [mode]);
+
+  const pills = QUICK_PILLS_BY_MODE[mode];
+  const activeQuickPill = pills.find((item) => item.id === quickPill) ?? pills[0];
 
   const pool = PRODUCTS.filter((p) => {
     if (mode === "all") return true;
@@ -52,6 +129,8 @@ export function CatalogPage({
 
   const visible = pool
     .filter((p) => {
+      if (!activeQuickPill.predicate(p)) return false;
+
       const selectedCategories = active.filter((x) =>
         (CATEGORY_OPTIONS as readonly string[]).includes(x),
       );
@@ -75,8 +154,12 @@ export function CatalogPage({
       const matchesMaterial =
         !selectedMaterials.length ||
         selectedMaterials.some((m) => {
-          if (m === "Oro 18K") return p.material.includes("18K") && !p.material.includes("laminado");
-          if (m === "Oro laminado") return p.material.toLowerCase().includes("laminado");
+          if (m === "Oro 18K") {
+            return p.metal === "Oro 18K" || p.metal === "Oro 18K y Plata 925";
+          }
+          if (m === "Plata 925") {
+            return p.metal === "Plata 925" || p.metal === "Oro 18K y Plata 925";
+          }
           return p.material.toLowerCase().includes(m.toLowerCase());
         });
 
@@ -108,31 +191,29 @@ export function CatalogPage({
 
   const heroMeta = {
     all: {
-      eyebrow: "COLECCIÓN COMPLETA",
+      eyebrow: "COLECCIÓN COMPLETA · AUREO",
       title: "El catálogo AUREO",
-      text: "Relojes, manillas en oro 18K y accesorios listos para pedir directamente por WhatsApp.",
+      text: "Relojes CURREN, manillas en oro 18K y plata ley 925 certificados, accesorios y combos listos para pedir por WhatsApp.",
     },
     watches: {
       eyebrow: "RELOJERÍA CURREN ORIGINAL",
       title: "Relojes CURREN",
-      text: "24 referencias CURREN con fotos reales de sus variantes en acero inoxidable, cuero y silicona. Selecciona tu color favorito y pídelo por WhatsApp.",
+      text: "24 referencias CURREN con fotos reales de sus variantes en acero inoxidable, cuero y silicona. Elige tu color favorito y pídelo por WhatsApp.",
     },
     bracelets: {
-      eyebrow: "ORO 18K · 100% CERTIFICADO",
-      title: "Manillas 18K Certificadas",
-      text: "Tejidas a mano con balines y dijes en oro 18K 100% certificado. Cada compra incluye la tarjeta física oficial de AUREO que avala su autenticidad.",
+      eyebrow: "ORO 18K Y PLATA 925 · 100% CERTIFICADOS",
+      title: "Manillas en Oro 18K y Plata 925",
+      text: "Tejidas a mano con balines y dijes 100% certificados en oro 18K o plata ley 925. Cada compra incluye tarjeta física de autenticidad.",
     },
     accessories: {
-      eyebrow: "ACCESORIOS DE ORO · 100% CERTIFICADOS",
-      title: "Accesorios de Oro y Boutique",
-      text: "Cadenas, anillos, aretes, dijes y sets con oro 100% certificado. Al comprar tus piezas en oro te entregamos la tarjeta física que avala su autenticidad.",
+      eyebrow: "ACCESORIOS CERTIFICADOS Y COMBOS",
+      title: "Accesorios en Oro, Plata y Boutique",
+      text: "Cadenas, anillos, aretes, dijes y combos en oro 18K y plata ley 925 100% certificados con tarjeta física oficial.",
     },
   }[mode];
 
   const filterGroups = [
-    ...(mode === "all"
-      ? [{ title: "Categoría", options: [...CATEGORY_OPTIONS] }]
-      : []),
+    ...(mode === "all" ? [{ title: "Categoría", options: [...CATEGORY_OPTIONS] }] : []),
     { title: "Material", options: [...MATERIAL_OPTIONS] },
     { title: "Modalidad de precio", options: [...PRICE_OPTIONS] },
   ];
@@ -148,10 +229,25 @@ export function CatalogPage({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Busca relojes, manillas, cadenas, anillos, colores o referencias..."
+            placeholder="Busca CURREN, oro 18K, plata 925, cadenas, silicona o referencias..."
           />
           <kbd>Ctrl K</kbd>
         </label>
+
+        <div className="quick-filter-rail" role="tablist" aria-label="Filtros rápidos">
+          {pills.map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              role="tab"
+              aria-selected={quickPill === pill.id}
+              className={quickPill === pill.id ? "active" : ""}
+              onClick={() => setQuickPill(pill.id)}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {(mode === "bracelets" || mode === "accessories") && (
@@ -220,10 +316,11 @@ export function CatalogPage({
                 className="mobile-filter"
                 onClick={() => setFiltersOpen(true)}
               >
-                <Icon name="sliders" /> Filtros
+                <Icon name="sliders" size={16} /> Filtros
+                {active.length > 0 && ` (${active.length})`}
               </button>
               <label>
-                Ordenar por{" "}
+                Ordenar{" "}
                 <select value={sort} onChange={(e) => setSort(e.target.value)}>
                   <option>Relevancia</option>
                   <option>Más recientes</option>
@@ -264,13 +361,14 @@ export function CatalogPage({
             <div className="empty">
               <Icon name="search" size={40} />
               <h2>No encontramos coincidencias</h2>
-              <p>Prueba con otro color, material o referencia.</p>
+              <p>Prueba con otro metal, color, material o referencia.</p>
               <button
                 type="button"
                 className="btn dark-btn"
                 onClick={() => {
                   setQuery("");
                   setActive([]);
+                  setQuickPill("all");
                 }}
               >
                 Limpiar búsqueda

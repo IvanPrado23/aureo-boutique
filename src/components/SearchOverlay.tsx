@@ -73,7 +73,7 @@ export function SearchOverlay({ close, openProduct, navigate }: SearchOverlayPro
           ) : (
             <>
               <span>BÚSQUEDAS SUGERIDAS</span>
-              {["CURREN", "8355", "8329", "Silicona", "Manilla", "Oro 18K"].map((term) => (
+              {["CURREN", "Oro 18K", "Plata 925", "8355", "Silicona", "Combo"].map((term) => (
                 <button
                   type="button"
                   className="suggestion"

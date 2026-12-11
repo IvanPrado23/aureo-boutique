@@ -65,6 +65,7 @@ export function buildCustomBraceletMessage(design: CustomBraceletOrderData): str
     "",
     `*Código del diseño:* ${design.code}`,
     `*Nombre del diseño:* ${design.name}`,
+    `*Metal certificado:* ${design.metalSummary}`,
     `*Color del cordón:* ${design.cordName}`,
     `*Talla de muñeca:* ${design.wristSize}`,
     `*Total de componentes:* ${design.pieces.length}`,
@@ -106,7 +107,9 @@ export function buildOrderBagMessage(
     } else {
       const { design } = item;
       lines.push(`${index + 1}. *Manilla Personalizada: ${design.name}* (${design.code})`);
-      lines.push(`   • Cant.: ${item.quantity} | Cordón: ${design.cordName} | Talla: ${design.wristSize}`);
+      lines.push(
+        `   • Cant.: ${item.quantity} | Metal: ${design.metalSummary} | Cordón: ${design.cordName} | Talla: ${design.wristSize}`,
+      );
       lines.push(`   • Componentes: ${design.componentSummary.join(", ")}`);
       lines.push(`   • Secuencia: ${design.sequence}`);
       if (design.notes.trim()) {

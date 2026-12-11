@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { TouchEvent } from "react";
 import { GoldCertificateBanner } from "../components/GoldCertificateBanner";
 import { Icon } from "../components/Icon";
 import { ImageLightbox } from "../components/ImageLightbox";
@@ -6,7 +7,7 @@ import { ProductCard } from "../components/ProductCard";
 import { SectionTitle } from "../components/SectionTitle";
 import { STORE_CONFIG } from "../config/store";
 import { PRODUCTS } from "../data/products";
-import type { Page, Product } from "../types";
+import type { Page, Product, SizeGuideTab } from "../types";
 import { buildSingleProductMessage, buildWhatsAppUrl } from "../utils/whatsapp";
 
 interface ProductDetailPageProps {
@@ -16,6 +17,7 @@ interface ProductDetailPageProps {
   toggleFavorite: (id: number) => void;
   navigate: (p: Page) => void;
   openProduct: (p: Product) => void;
+  openSizeGuide: (tab: SizeGuideTab) => void;
   onAddToOrder: (
     product: Product,
     option?: string,
@@ -31,6 +33,7 @@ export function ProductDetailPage({
   toggleFavorite,
   navigate,
   openProduct,
+  openSizeGuide,
   onAddToOrder,
 }: ProductDetailPageProps) {
   const hasSyncedVariants = Boolean(product.variants && product.variants.length > 1);
@@ -38,6 +41,7 @@ export function ProductDetailPage({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | undefined>(product.options?.[0]);
   const [quantity, setQuantity] = useState(1);
+  const touchStartX = useRef<number | null>(null);
 
   const categoryPage: Page =
     product.category === "Reloj"
@@ -50,19 +54,32 @@ export function ProductDetailPage({
     product.category === "Reloj"
       ? "Relojes CURREN"
       : product.category === "Manilla"
-        ? "Manillas 18K"
+        ? "Manillas"
         : "Accesorios";
+
+  const sizeGuideTab: SizeGuideTab =
+    product.category === "Reloj"
+      ? "watches"
+      : product.subcategory === "Cadenas"
+        ? "chains"
+        : "bracelets";
 
   const activeImage = product.gallery[imageIndex] ?? product.image;
   const activeVariantLabel = product.variants?.[imageIndex]?.label;
-  const isCertifiedGold =
-    product.category === "Manilla" ||
-    (product.category === "Accesorio" && product.material.includes("18K"));
+  const certMetal: "gold" | "silver" | "both" | null =
+    product.metal === "Plata 925"
+      ? "silver"
+      : product.metal === "Oro 18K"
+        ? "gold"
+        : product.metal === "Oro 18K y Plata 925"
+          ? "both"
+          : null;
 
   const handleSelectImage = (index: number) => {
-    setImageIndex(index);
-    if (hasSyncedVariants && product.variants?.[index]) {
-      setSelectedOption(product.variants[index].label);
+    const wrapped = (index + product.gallery.length) % product.gallery.length;
+    setImageIndex(wrapped);
+    if (hasSyncedVariants && product.variants?.[wrapped]) {
+      setSelectedOption(product.variants[wrapped].label);
     }
   };
 
@@ -72,6 +89,20 @@ export function ProductDetailPage({
       const idx = product.variants.findIndex((v) => v.label === opt);
       if (idx >= 0) setImageIndex(idx);
     }
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || product.gallery.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    if (Math.abs(delta) > 40) {
+      handleSelectImage(delta < 0 ? imageIndex + 1 : imageIndex - 1);
+    }
+    touchStartX.current = null;
   };
 
   const directWhatsAppUrl = buildWhatsAppUrl(
@@ -97,11 +128,38 @@ export function ProductDetailPage({
 
       <div className="detail-grid">
         <div className="gallery">
-          <div className="main-image">
+          <div
+            className="main-image"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
             <img
               src={activeImage}
               alt={activeVariantLabel ? `${product.name} — ${activeVariantLabel}` : product.name}
             />
+            {product.gallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="gallery-nav gallery-nav--prev"
+                  onClick={() => handleSelectImage(imageIndex - 1)}
+                  aria-label="Foto anterior"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="gallery-nav gallery-nav--next"
+                  onClick={() => handleSelectImage(imageIndex + 1)}
+                  aria-label="Foto siguiente"
+                >
+                  ›
+                </button>
+                <span className="gallery-counter">
+                  {imageIndex + 1} / {product.gallery.length}
+                </span>
+              </>
+            )}
             <button
               type="button"
               className="zoom-badge"
@@ -141,7 +199,8 @@ export function ProductDetailPage({
 
         <div className="detail-info">
           <span className="eyebrow">
-            {(product.brand ?? product.category).toUpperCase()} · {product.subcategory.toUpperCase()}
+            {(product.brand ?? product.metal ?? product.category).toUpperCase()} ·{" "}
+            {product.subcategory.toUpperCase()}
           </span>
           <h1>{product.name}</h1>
           <p className="ref">Referencia {product.ref}</p>
@@ -152,15 +211,25 @@ export function ProductDetailPage({
             <i />
             <span>
               <b>Pedido directo por WhatsApp</b>
-              Sin pasarela de pagos en línea. Confirmamos existencia, color y envío personalmente.
+              Sin pasarela de pagos en línea. Pagas por Nequi, Daviplata, Bancolombia o
+              contraentrega al confirmar con tu asesor.
             </span>
           </div>
 
-          {isCertifiedGold && <GoldCertificateBanner variant="card" />}
+          {certMetal && <GoldCertificateBanner variant="card" metal={certMetal} />}
 
           {product.options && product.options.length > 0 && (
             <div className="option-selector">
-              <span className="option-label">{product.optionLabel ?? "Opción"}</span>
+              <div className="option-head">
+                <span className="option-label">{product.optionLabel ?? "Opción"}</span>
+                <button
+                  type="button"
+                  className="size-guide-trigger"
+                  onClick={() => openSizeGuide(sizeGuideTab)}
+                >
+                  <Icon name="ruler" size={14} /> Guía de tallas
+                </button>
+              </div>
               <div className="option-pills">
                 {product.options.map((opt) => (
                   <button
@@ -246,7 +315,7 @@ export function ProductDetailPage({
               className="btn outline-dark full"
               onClick={() => navigate("designer")}
             >
-              Personalizar en el estudio 18K
+              Personalizar en Oro 18K o Plata 925
             </button>
           )}
 
@@ -273,8 +342,8 @@ export function ProductDetailPage({
           <p>
             {product.brand === "CURREN"
               ? "Cada reloj CURREN se entrega verificado en su estuche original de presentación. Al confirmar tu pedido por WhatsApp podemos enviarte foto o video real de la variante elegida antes del despacho."
-              : isCertifiedGold
-                ? "Todas nuestras manillas y accesorios de oro están elaborados con material 100% certificado. Con tu compra entregamos la tarjeta física oficial de AUREO que avala la autenticidad del material, junto con empaque de presentación."
+              : certMetal
+                ? "Todas nuestras manillas y accesorios en oro 18K y plata ley 925 están elaborados con material 100% certificado. Con tu compra entregamos la tarjeta física oficial de AUREO que avala la autenticidad del material, junto con empaque de presentación."
                 : "Cada pieza pasa por verificación de acabados antes de su despacho. Al confirmar tu pedido por WhatsApp te enviamos fotos reales o video de la pieza si lo deseas."}
           </p>
           <h3>Cuidados recomendados</h3>
@@ -311,6 +380,29 @@ export function ProductDetailPage({
           </div>
         </section>
       )}
+
+      {/* Sticky mobile quick-order bar above bottom nav */}
+      <div className="mobile-sticky-cta">
+        <div className="mobile-sticky-meta">
+          <strong>{product.name}</strong>
+          <span>{product.priceLabel}</span>
+        </div>
+        <button
+          type="button"
+          className="btn dark-btn"
+          onClick={() => onAddToOrder(product, selectedOption, quantity, activeImage)}
+        >
+          <Icon name="bag" size={15} /> Añadir
+        </button>
+        <a
+          className="btn gold-btn"
+          href={directWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="whatsapp" size={15} /> Pedir
+        </a>
+      </div>
 
       {lightboxOpen && (
         <ImageLightbox

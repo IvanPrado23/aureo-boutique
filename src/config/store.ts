@@ -21,9 +21,15 @@ export const STORE_CONFIG = {
   scheduleHours: "9:00 a.m. — 6:00 p.m.",
   timezoneLabel: "Hora Colombia",
   announcementText:
-    "Pedidos directos por WhatsApp · Envíos a toda Colombia · Diseños en oro 18K hechos a tu medida",
+    "Oro 18K y Plata 925 100% certificados · Envíos a toda Colombia · Pedidos directos por WhatsApp",
   paymentNotice:
-    "Por el momento no manejamos pasarela de pagos en línea. Al enviar tu pedido por WhatsApp, un asesor confirma disponibilidad, valor final y coordina contigo el pago y envío.",
+    "Por el momento no manejamos pasarela de pagos en línea. Al enviar tu pedido por WhatsApp, un asesor confirma disponibilidad, valor final y coordina contigo el pago (Nequi, Daviplata, transferencia o contraentrega) y envío.",
+  paymentMethods: [
+    { name: "Nequi", detail: "Transferencia inmediata sin comisión" },
+    { name: "Daviplata", detail: "Pago rápido desde tu celular" },
+    { name: "Bancolombia", detail: "Transferencia o código QR" },
+    { name: "Contraentrega", detail: "Disponible en ciudades principales" },
+  ],
   deliveryMethods: [
     "Envío nacional",
     "Domicilio en ciudad",

@@ -14,11 +14,11 @@ export function DesignsPage({ navigate, setInitial }: DesignsPageProps) {
   return (
     <main className="simple-page designs-page">
       <div className="simple-hero">
-        <span className="eyebrow">INSPIRACIÓN AUREO · ORO 18K 100% CERTIFICADO</span>
+        <span className="eyebrow">INSPIRACIÓN AUREO · ORO 18K Y PLATA 925</span>
         <h1>Diseños con una historia</h1>
         <p>
-          Comienza con una composición creada por nuestro estudio con oro 18K 100% certificado y
-          tarjeta física de autenticidad incluida en tu compra.
+          Comienza con una composición creada por nuestro estudio en oro 18K o plata ley 925 100%
+          certificados, personalízala a tu gusto y recíbela con su tarjeta física de autenticidad.
         </p>
       </div>
 
@@ -39,6 +39,7 @@ export function DesignsPage({ navigate, setInitial }: DesignsPageProps) {
             buildCustomBraceletMessage({
               code: `AU-BASE-${String(i + 1).padStart(2, "0")}`,
               name: `Colección ${design.name}`,
+              metalSummary: design.metalLabel,
               cordName: cord.name,
               cordHex: cord.hex,
               wristSize: "Ajustable (estándar)",
@@ -55,7 +56,9 @@ export function DesignsPage({ navigate, setInitial }: DesignsPageProps) {
                 <BraceletVisual pieces={pieces} cord={design.color} compact />
               </div>
               <div className="design-card-body">
-                <span>DISEÑO {String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  DISEÑO {String(i + 1).padStart(2, "0")} · {design.metalLabel.toUpperCase()}
+                </span>
                 <h2>{design.name}</h2>
                 <p className="design-desc">{design.description}</p>
                 <p className="design-seq">
@@ -70,7 +73,7 @@ export function DesignsPage({ navigate, setInitial }: DesignsPageProps) {
                       navigate("designer");
                     }}
                   >
-                    Personalizar este diseño <Icon name="arrow" size={15} />
+                    Personalizar <Icon name="arrow" size={15} />
                   </button>
                   <a
                     className="design-wa-link"

@@ -2,10 +2,12 @@ import { BraceletVisual } from "../components/BraceletVisual";
 import { GoldCertificateBanner } from "../components/GoldCertificateBanner";
 import { Icon } from "../components/Icon";
 import { ProductCard } from "../components/ProductCard";
+import { ReviewsSection } from "../components/ReviewsSection";
 import { SectionTitle } from "../components/SectionTitle";
 import { SocialSection } from "../components/SocialSection";
+import { TrustPaymentsSection } from "../components/TrustPaymentsSection";
 import { HERO_PREVIEW_PIECES } from "../data/designer";
-import { FEATURED_PRODUCTS, PRODUCT_PHOTOS } from "../data/products";
+import { COMBO_PRODUCTS, FEATURED_PRODUCTS, PRODUCT_PHOTOS } from "../data/products";
 import type { Page, Product } from "../types";
 
 interface HomePageProps {
@@ -26,19 +28,18 @@ export function HomePage({
   return (
     <>
       <section className="hero">
-        <img src={PRODUCT_PHOTOS[0]} alt="Reloj y joyería de estilo premium AUREO 18K" />
+        <img src={PRODUCT_PHOTOS[0]} alt="Reloj y joyería de estilo premium AUREO" />
         <div className="hero-overlay" />
         <div className="hero-content">
-          <span className="eyebrow light">MANILLAS 18K · ACCESORIOS · RELOJERÍA</span>
+          <span className="eyebrow light">ORO 18K · PLATA 925 · RELOJERÍA CURREN</span>
           <h1>
             El lujo está en
             <br />
             <em>cada detalle.</em>
           </h1>
           <p>
-            Manillas artesanales en oro de 18K, accesorios seleccionados y relojería CURREN
-            original. Arma tu pedido en minutos y confírmalo directamente con un asesor por
-            WhatsApp.
+            Manillas artesanales en oro 18K y plata ley 925 100% certificados con tarjeta física de
+            autenticidad, accesorios y relojería CURREN original. Pide en segundos por WhatsApp.
           </p>
           <div className="button-row">
             <button type="button" className="btn light-btn" onClick={() => navigate("catalog")}>
@@ -57,32 +58,32 @@ export function HomePage({
         <div className="hero-note">
           Pedidos directos por WhatsApp
           <br />
-          <b>Edición Obsidiana · 18K</b>
+          <b>Oro 18K · Plata 925 · CURREN</b>
         </div>
       </section>
 
       <section className="intro-band">
         <span>PIEZAS CON INTENCIÓN</span>
         <p>
-          Una boutique donde el brillo del oro de 18K, la relojería y los accesorios se unen bajo
-          asesoría personalizada.
+          Una boutique donde el oro 18K, la plata ley 925 certificada y la relojería CURREN se unen
+          bajo asesoría personalizada.
         </p>
-        <i>18K</i>
+        <i>18K · 925</i>
       </section>
 
       <section className="section categories">
         <SectionTitle
           eyebrow="DESCUBRE AUREO"
           title="Nuestras líneas principales"
-          text="Relojes, manillas artesanales en oro 18K, accesorios seleccionados y diseños hechos a tu medida."
+          text="Manillas en oro 18K y plata 925 certificados, relojes CURREN, accesorios y diseños a tu medida."
         />
         <div className="category-grid category-grid--four">
           <button type="button" className="category-card" onClick={() => navigate("bracelets")}>
-            <img src={PRODUCT_PHOTOS[6]} alt="Manillas de oro 18K certificado" />
+            <img src={PRODUCT_PHOTOS[6]} alt="Manillas de oro 18K y plata 925 certificadas" />
             <span>01</span>
             <div>
-              <small>ORO 18K · 100% CERTIFICADO</small>
-              <h3>Manillas 18K</h3>
+              <small>ORO 18K Y PLATA 925 · CERTIFICADOS</small>
+              <h3>Manillas</h3>
               <i>
                 Con tarjeta de autenticidad <Icon name="arrow" size={16} />
               </i>
@@ -102,10 +103,10 @@ export function HomePage({
           </button>
 
           <button type="button" className="category-card" onClick={() => navigate("accessories")}>
-            <img src={PRODUCT_PHOTOS[7]} alt="Accesorios en oro certificado" />
+            <img src={PRODUCT_PHOTOS[7]} alt="Accesorios en oro 18K y plata 925 certificados" />
             <span>03</span>
             <div>
-              <small>ORO CERTIFICADO · CON TARJETA</small>
+              <small>ORO Y PLATA CERTIFICADOS</small>
               <h3>Accesorios</h3>
               <i>
                 Descubrir accesorios <Icon name="arrow" size={16} />
@@ -119,7 +120,7 @@ export function HomePage({
             </div>
             <span>04</span>
             <div>
-              <small>CREADA POR TI</small>
+              <small>ORO 18K · PLATA 925 · MIXTA</small>
               <h3>Personalizadas</h3>
               <i>
                 Ir al diseñador <Icon name="arrow" size={16} />
@@ -160,24 +161,24 @@ export function HomePage({
 
       <section className="customizer-feature">
         <div className="customizer-copy">
-          <span className="eyebrow light">EL ESTUDIO AUREO</span>
+          <span className="eyebrow light">EL ESTUDIO AUREO · ORO 18K Y PLATA 925</span>
           <h2>
             Tu estilo.
             <br />
-            Tu combinación.
+            Tu metal.
             <br />
             <em>Tu manilla.</em>
           </h2>
           <p>
-            Elige el color del cordón, combina balines en oro de 18K, acrílicos y dijes centrales.
-            Envía tu diseño por WhatsApp y nosotros lo tejemos a mano.
+            Elige cordón, combina balines y dijes en oro 18K, plata ley 925 o ambos. Envía tu
+            composición por WhatsApp y recíbela tejida a mano con tarjeta de certificación.
           </p>
           <ol>
             <li>
-              <b>01</b> Elige el cordón y tu talla
+              <b>01</b> Elige Oro 18K, Plata 925 o combinación
             </li>
             <li>
-              <b>02</b> Añade balines 18K y dijes
+              <b>02</b> Selecciona cordón, dijes y tu talla
             </li>
             <li>
               <b>03</b> Envía tu pedido o cotización por WhatsApp
@@ -188,45 +189,71 @@ export function HomePage({
           </button>
         </div>
         <div className="customizer-art">
-          <span className="floating-label one">ORO 18K</span>
-          <span className="floating-label two">CORDÓN NEGRO</span>
-          <span className="floating-label three">DIJE CENTRAL</span>
+          <span className="floating-label one">ORO 18K · PLATA 925</span>
+          <span className="floating-label two">CORDÓN TEJIDO</span>
+          <span className="floating-label three">DIJE CERTIFICADO</span>
           <BraceletVisual pieces={HERO_PREVIEW_PIECES} cord="#292a2b" />
         </div>
       </section>
 
-      <section className="trust">
-        <div>
-          <b>01</b>
-          <span>
-            <strong>Elige tus piezas</strong>Relojes, manillas 18K, accesorios o tu diseño
-          </span>
-        </div>
-        <div>
-          <b>02</b>
-          <span>
-            <strong>Arma tu bolsa</strong>Sin registros ni pasarelas complicadas
-          </span>
-        </div>
-        <div>
-          <Icon name="whatsapp" size={34} />
-          <span>
-            <strong>Pedido por WhatsApp</strong>Confirmamos stock, total y envío contigo
-          </span>
-        </div>
-        <div>
-          <Icon name="shield" size={34} />
-          <span>
-            <strong>Oro 100% certificado</strong>Entregamos tarjeta física de autenticidad en cada
-            compra
-          </span>
-        </div>
-      </section>
+      {COMBO_PRODUCTS.length > 0 && (
+        <section className="section combos-section">
+          <SectionTitle
+            eyebrow="EDICIÓN REGALO · SETS CURADOS"
+            title="Combos Reloj + Manilla certificada"
+            text="Empaque especial de regalo combinando relojería CURREN con manillas en oro 18K o plata ley 925."
+            action={
+              <button
+                type="button"
+                className="text-link dark"
+                onClick={() => navigate("accessories")}
+              >
+                Ver todos los accesorios <Icon name="arrow" size={16} />
+              </button>
+            }
+          />
+          <div className="combos-grid">
+            {COMBO_PRODUCTS.map((combo) => (
+              <article className="combo-card" key={combo.id}>
+                <div className="combo-card-img" onClick={() => openProduct(combo)}>
+                  <img src={combo.image} alt={combo.name} loading="lazy" />
+                  <span className="cert-badge">
+                    <Icon name="shield" size={12} /> Incluye tarjeta física
+                  </span>
+                </div>
+                <div className="combo-card-body">
+                  <span className="eyebrow">{combo.metal?.toUpperCase() ?? "SET REGALO"}</span>
+                  <h3>{combo.name}</h3>
+                  <p>{combo.description}</p>
+                  <div className="button-row">
+                    <button
+                      type="button"
+                      className="btn dark-btn"
+                      onClick={() => onAddToOrder(combo)}
+                    >
+                      <Icon name="bag" size={16} /> Añadir combo
+                    </button>
+                    <button
+                      type="button"
+                      className="btn outline-dark"
+                      onClick={() => openProduct(combo)}
+                    >
+                      Ver detalles
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="home-cert-wrap">
         <GoldCertificateBanner variant="banner" context="general" />
       </div>
 
+      <TrustPaymentsSection />
+      <ReviewsSection />
       <SocialSection />
     </>
   );

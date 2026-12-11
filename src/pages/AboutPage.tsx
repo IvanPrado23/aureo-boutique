@@ -1,6 +1,7 @@
 import { GoldCertificateBanner } from "../components/GoldCertificateBanner";
 import { Icon } from "../components/Icon";
 import { SocialSection } from "../components/SocialSection";
+import { TrustPaymentsSection } from "../components/TrustPaymentsSection";
 import { PRODUCT_PHOTOS } from "../data/products";
 import type { Page } from "../types";
 import { buildGeneralWhatsAppUrl } from "../utils/whatsapp";
@@ -35,8 +36,8 @@ export function AboutPage({ navigate }: AboutPageProps) {
             intenciones y recuerdos que te acompañan todos los días.
           </p>
           <p>
-            Reunimos manillas artesanales con balines y dijes en oro 18K 100% certificado,
-            accesorios en oro y relojería CURREN original. Con cada manilla o accesorio en oro
+            Reunimos manillas artesanales en oro 18K y plata ley 925 100% certificados, accesorios
+            de joyería y relojería CURREN original. Con cada manilla o accesorio en oro o plata
             entregamos nuestra <b>tarjeta física de certificación</b> que avala la autenticidad del
             material. Además, confirmamos cada pedido directamente contigo por WhatsApp.
           </p>
@@ -60,6 +61,7 @@ export function AboutPage({ navigate }: AboutPageProps) {
         <GoldCertificateBanner variant="banner" context="general" />
       </div>
 
+      <TrustPaymentsSection compact />
       <SocialSection compact />
     </main>
   );

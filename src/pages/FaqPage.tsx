@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { FAQ_ITEMS } from "../data/faq";
+import type { SizeGuideTab } from "../types";
 import { buildGeneralWhatsAppUrl } from "../utils/whatsapp";
 
-export function FaqPage() {
+interface FaqPageProps {
+  openSizeGuide: (tab: SizeGuideTab) => void;
+}
+
+export function FaqPage({ openSizeGuide }: FaqPageProps) {
   const categories = ["Todas", ...Array.from(new Set(FAQ_ITEMS.map((item) => item.category)))];
   const [selectedCategory, setSelectedCategory] = useState("Todas");
 
@@ -18,7 +23,8 @@ export function FaqPage() {
         <span className="eyebrow">PREGUNTAS FRECUENTES</span>
         <h1>Estamos para orientarte</h1>
         <p>
-          Todo lo que necesitas saber sobre pedidos por WhatsApp, oro 18K, personalización y envíos.
+          Todo lo que necesitas saber sobre pedidos por WhatsApp, oro 18K y plata 925 certificados,
+          personalización, tallas y envíos.
         </p>
 
         <div className="faq-tabs">
@@ -50,15 +56,26 @@ export function FaqPage() {
         ))}
 
         <div className="faq-cta">
-          <p>¿Tienes otra duda sobre una pieza, talla o envío?</p>
-          <a
-            className="btn gold-btn"
-            href={buildGeneralWhatsAppUrl("Hola AUREO 18K, tengo una pregunta antes de hacer mi pedido.")}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icon name="whatsapp" size={18} /> Preguntar por WhatsApp
-          </a>
+          <p>¿Necesitas verificar tu talla o tienes otra pregunta antes de pedir?</p>
+          <div className="button-row faq-cta-buttons">
+            <button
+              type="button"
+              className="btn outline-dark"
+              onClick={() => openSizeGuide("bracelets")}
+            >
+              <Icon name="ruler" size={16} /> Ver guía de tallas
+            </button>
+            <a
+              className="btn gold-btn"
+              href={buildGeneralWhatsAppUrl(
+                "Hola AUREO Boutique, tengo una pregunta antes de hacer mi pedido.",
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={18} /> Preguntar por WhatsApp
+            </a>
+          </div>
         </div>
       </div>
     </main>
