@@ -1,0 +1,28 @@
+:root {
+  --font-sans: "Plus Jakarta Sans", Arial, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-soft: #f2efe8;
+  --surface-warm: #eae7df;
+  --ink: #202224;
+  --ink-dark: #17191a;
+  --dark-panel: #1f2423;
+  --dark-elevated: #262c2b;
+
+  --gold: #b79454;
+  --gold-strong: #9c7939;
+  --gold-soft: #d4ba85;
+  --line: #e3dfd6;
+  --muted: #6e6e68;
+
+  --shadow-soft: 0 8px 28px rgba(20, 23, 22, 0.08);
+  --shadow-modal: 0 20px 60px rgba(16, 23, 20, 0.25);
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
